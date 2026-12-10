@@ -19,6 +19,7 @@ Checks implementados:
 """
 
 import logging
+from math import isclose
 
 log = logging.getLogger(__name__)
 
@@ -175,7 +176,7 @@ def _check_annular_ring(dados, result):
         return
 
     ring = (pad_diam - drill_diam) / 2
-    if ring < MIN_ANNULAR_RING_MM:
+    if ring < MIN_ANNULAR_RING_MM and not isclose(ring, MIN_ANNULAR_RING_MM, rel_tol=1e-12):
         result.errors.append(
             f'Annular ring {ring:.3f}mm < mínimo IPC Class 2 '
             f'({MIN_ANNULAR_RING_MM}mm). '
@@ -225,7 +226,7 @@ def _check_pad_clearance(dados, result):
         return
 
     gap = pitch - pad_along_pitch
-    if gap < MIN_PAD_CLEARANCE_MM:
+    if gap < MIN_PAD_CLEARANCE_MM and not isclose(gap, MIN_PAD_CLEARANCE_MM, rel_tol=1e-12):
         result.errors.append(
             f'Clearance entre pads adjacentes {gap:.3f}mm < mínimo '
             f'{MIN_PAD_CLEARANCE_MM}mm. '
