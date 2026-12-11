@@ -1,0 +1,232 @@
+# EDA Footprint Generator — English YAML reference
+# Sections 1–2 and examples for sections 3–4 of MANUAL_YAML_REFERENCIA.yaml. Field names stay in Portuguese.
+#
+# 1. System overview
+#
+# A component description feeds the footprint (.kicad_mod), schematic symbol
+# (.kicad_sym), and solid-model (.step) generators. Batch export assembles
+# a symbol library and a .pretty footprint directory.
+#
+# Start with a similar preset if one exists. Otherwise choose a parametric
+# pattern, such as an axial, dual-row or four-sided layout. For an unusual
+# outline, use the custom pattern and specify the pads individually.
+# The preset engine selects a component type with tipo. The universal engine
+# selects a pattern with padrao. If both appear, padrao takes precedence.
+#
+# 2. Basic structure
+#
+# This is a field reference. A working component also needs the dimensions
+# and pin layout appropriate to its type or pattern. Choose one selector.
+
+nome: "NomeSemEspacos"          # Required unique name. Use underscores or CamelCase.
+tipo: "ci_dip"                  # Preset engine selector.
+padrao: "dual_pth"              # Universal engine alternative.
+
+# Optional identification
+fabricante: "Texas Instruments"
+mpn: "NE555P"                   # Manufacturer part number.
+datasheet_url: "https://..."
+# simbolo: "ci"                 # Optional symbol template. If omitted, the
+#                               # generator selects one using the type/pattern and pin count.
+
+kicad:
+  referencia: "U?"               # Reference designator: U for ICs, Q for transistors,
+                                 # R for resistors, D for diodes/LEDs, C for capacitors,
+                                 # Y for crystals, J for connectors, ANT for antennas,
+                                 # BT for batteries, L for inductors, F for fuses.
+  valor: "NE555"                 # Value displayed on the schematic.
+  descricao: "Timer NE555 DIP-8"
+  tags: "timer 555 dip pth"      # Space-separated library search terms.
+  modelo_3d: "NE555_DIP8.step"   # Omit to use the STEP filename produced by the CLI.
+                                 # An empty string disables the model reference.
+                                 # A slash or dollar sign marks a full path.
+                                 # For a shared library, configure a KiCad path variable
+                                 # and reference it here, e.g. ${MINHA_LIB_3DSHAPES}/Peca.step,
+                                 # or set kicad.modelo_3d_path as the prefix. The default
+                                 # ${KIPRJMOD}/ is relative to each board project.
+  footprint_lib: "DataFrontier:NE555_DIP8"  # Optional library-qualified footprint.
+
+margens:
+  courtyard: 0.50                # Courtyard margin in mm: 0.25 for SMD, 0.50 for PTH.
+  silkscreen: 0.12               # F.SilkS line width in mm.
+  fab_line: 0.10                 # F.Fab line width in mm.
+
+# Optional electrical metadata
+eletrico:
+  tolerancia: "5%"
+  potencia: "0.25W"              # Maximum power.
+  tensao_maxima: "50V"           # Maximum voltage.
+  polaridade: true               # true for polarized parts.
+
+# Optional schematic pin labels and electrical types, keyed by pin number.
+pin_names:
+  "1": "GND"
+  "2": "TRIG"
+  "3": "OUT"
+
+pin_types:
+  "1": "power_in"
+  "2": "input"
+  "3": "output"
+
+# Pin types: input (digital or analog), output (push-pull), bidirectional
+# (e.g. I2C SDA), power_in (supply or ground), power_out (regulator output),
+# passive, open_collector (open collector or drain), tri_state, unspecified.
+# With no explicit types, passive components default to passive, and ICs
+# such as ci_dip, ci_soic and castellated components default to bidirectional.
+
+# 3. Choosing a preset type
+#
+# Start with the named file in modulos_config/. Each is a complete YAML input.
+# Dimensions below are in millimeters. From the repository root, try:
+#   python cli.py --json validar modulos_config/NE555_SOIC8.yaml
+
+# resistor_pth — resistor_470R.yaml
+# Axial resistor. espacamento is the distance between the two hole centers.
+
+# diodo_pth — 1N4007_DO41.yaml
+# Axial diode. comprimento measures the body without the leads.
+
+# led_pth — LED_5mm_Vermelho.yaml
+# Through-hole LED. corpo.diametro measures the lens.
+
+# capacitor_pth — Cap_100uF_16V.yaml
+# Radial capacitor. Specify the body diameter separately from the lead spacing.
+
+# transistor_to92 — BC547_TO92.yaml
+# TO-92 transistor. pinagem gives the collector, base and emitter order.
+
+# crystal_hc49 — Crystal_16MHz_HC49.yaml
+# HC-49 crystal. Use the metal case dimensions for corpo.
+
+# conector_pth — _preset_conector_1x6.yaml
+# Single-row header. total counts pins and pitch gives their center spacing.
+
+# ci_dip — NE555_DIP8.yaml
+# DIP IC. pitch runs along a row; afastamento_colunas measures between rows.
+
+# ci_soic — NE555_SOIC8.yaml
+# SOIC IC. For side rows, largura runs across the row and altura along the pitch.
+
+# castellated — ModuloLTE_4Lados.yaml
+# Castellated module. pcb describes the board outline; lados gives individual side counts.
+
+# For NE555_SOIC8, subtract pad height (0.60) from pitch (1.27) to get
+# 0.67 mm between adjacent pads. Its 1.50 mm pad width runs perpendicular
+# to that spacing. Swapping the two dimensions would overlap adjacent pads.
+
+# 4. Parametric patterns
+#
+# Copy one example into a separate file, removing the leading comment markers.
+# Dimensions are in millimeters. Validate it with python cli.py --json validar example.yaml.
+
+# Two through-hole pads. espacamento is the center-to-center distance.
+# nome: Example_axial_pth
+# padrao: axial_pth
+# pinos:
+#   espacamento: 10.16
+#   diametro_pad: 1.6
+#   diametro_furo: 0.8
+# corpo:
+#   formato: retangulo
+#   comprimento: 6.5
+#   diametro: 2.5
+# kicad:
+#   referencia: U?
+#   valor: axial_pth
+
+# A row of through-hole leads. pitch measures the spacing between adjacent leads.
+# nome: Example_radial_pth
+# padrao: radial_pth
+# pinos:
+#   total: 3
+#   pitch: 2.54
+#   diametro_pad: 1.8
+#   diametro_furo: 1
+# corpo:
+#   formato: retangulo
+#   largura: 10
+#   comprimento: 4.5
+# kicad:
+#   referencia: U?
+#   valor: radial_pth
+
+# Two through-hole rows. Use an even pin count and specify the row spacing.
+# nome: Example_dual_pth
+# padrao: dual_pth
+# pinos:
+#   total: 28
+#   pitch: 2.54
+#   diametro_pad: 1.6
+#   diametro_furo: 0.8
+# corpo:
+#   largura: 6.35
+#   comprimento: 35.56
+#   afastamento_colunas: 7.62
+# kicad:
+#   referencia: U?
+#   valor: dual_pth
+
+# Two surface-mount rows. The long axis of a side pad runs across its row.
+# nome: Example_dual_smd
+# padrao: dual_smd
+# pinos:
+#   total: 8
+#   pitch: 1.27
+#   tamanho_pad:
+#     largura: 1.5
+#     altura: 0.6
+# corpo:
+#   largura: 3.9
+#   comprimento: 4.9
+#   afastamento_colunas: 5.4
+# kicad:
+#   referencia: U?
+#   valor: dual_smd
+
+# Surface-mount pads around a body. Use por_lado for four equal sides.
+# nome: Example_quad_smd
+# padrao: quad_smd
+# pinos:
+#   pitch: 0.65
+#   total: 16
+#   por_lado: 4
+#   tamanho_pad:
+#     largura: 0.8
+#     altura: 0.3
+#   thermal_pad:
+#     largura: 2.5
+#     altura: 2.5
+#     paste_ratio: 0.5
+# corpo:
+#   largura: 4
+#   altura: 4
+# kicad:
+#   referencia: U?
+#   valor: quad_smd
+
+# Pads at explicit coordinates relative to the origin. Set montagem for each pad.
+# nome: Example_custom
+# padrao: custom
+# pads:
+# - numero: 1
+#   x: 0
+#   y: 6
+#   largura: 1.5
+#   altura: 1.5
+#   formato: retangulo
+#   montagem: smd
+# - numero: 2
+#   x: -10
+#   y: -10
+#   largura: 2
+#   altura: 2
+#   formato: retangulo
+#   montagem: smd
+# corpo:
+#   largura: 25
+#   comprimento: 25
+#   formato: retangulo
+# kicad:
+#   referencia: U?
+#   valor: custom
