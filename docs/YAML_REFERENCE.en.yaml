@@ -1,5 +1,5 @@
 # EDA Footprint Generator — English YAML reference
-# Sections 1–2 and a guide to the presets in section 3 of MANUAL_YAML_REFERENCIA.yaml. Field names stay in Portuguese.
+# Sections 1–2 and examples for sections 3–4 of MANUAL_YAML_REFERENCIA.yaml. Field names stay in Portuguese.
 #
 # 1. System overview
 #
@@ -114,3 +114,119 @@ pin_types:
 # For NE555_SOIC8, subtract pad height (0.60) from pitch (1.27) to get
 # 0.67 mm between adjacent pads. Its 1.50 mm pad width runs perpendicular
 # to that spacing. Swapping the two dimensions would overlap adjacent pads.
+
+# 4. Parametric patterns
+#
+# Copy one example into a separate file, removing the leading comment markers.
+# Dimensions are in millimeters. Validate it with python cli.py --json validar example.yaml.
+
+# Two through-hole pads. espacamento is the center-to-center distance.
+# nome: Example_axial_pth
+# padrao: axial_pth
+# pinos:
+#   espacamento: 10.16
+#   diametro_pad: 1.6
+#   diametro_furo: 0.8
+# corpo:
+#   formato: retangulo
+#   comprimento: 6.5
+#   diametro: 2.5
+# kicad:
+#   referencia: U?
+#   valor: axial_pth
+
+# A row of through-hole leads. pitch measures the spacing between adjacent leads.
+# nome: Example_radial_pth
+# padrao: radial_pth
+# pinos:
+#   total: 3
+#   pitch: 2.54
+#   diametro_pad: 1.8
+#   diametro_furo: 1
+# corpo:
+#   formato: retangulo
+#   largura: 10
+#   comprimento: 4.5
+# kicad:
+#   referencia: U?
+#   valor: radial_pth
+
+# Two through-hole rows. Use an even pin count and specify the row spacing.
+# nome: Example_dual_pth
+# padrao: dual_pth
+# pinos:
+#   total: 28
+#   pitch: 2.54
+#   diametro_pad: 1.6
+#   diametro_furo: 0.8
+# corpo:
+#   largura: 6.35
+#   comprimento: 35.56
+#   afastamento_colunas: 7.62
+# kicad:
+#   referencia: U?
+#   valor: dual_pth
+
+# Two surface-mount rows. The long axis of a side pad runs across its row.
+# nome: Example_dual_smd
+# padrao: dual_smd
+# pinos:
+#   total: 8
+#   pitch: 1.27
+#   tamanho_pad:
+#     largura: 1.5
+#     altura: 0.6
+# corpo:
+#   largura: 3.9
+#   comprimento: 4.9
+#   afastamento_colunas: 5.4
+# kicad:
+#   referencia: U?
+#   valor: dual_smd
+
+# Surface-mount pads around a body. Use por_lado for four equal sides.
+# nome: Example_quad_smd
+# padrao: quad_smd
+# pinos:
+#   pitch: 0.65
+#   total: 16
+#   por_lado: 4
+#   tamanho_pad:
+#     largura: 0.8
+#     altura: 0.3
+#   thermal_pad:
+#     largura: 2.5
+#     altura: 2.5
+#     paste_ratio: 0.5
+# corpo:
+#   largura: 4
+#   altura: 4
+# kicad:
+#   referencia: U?
+#   valor: quad_smd
+
+# Pads at explicit coordinates relative to the origin. Set montagem for each pad.
+# nome: Example_custom
+# padrao: custom
+# pads:
+# - numero: 1
+#   x: 0
+#   y: 6
+#   largura: 1.5
+#   altura: 1.5
+#   formato: retangulo
+#   montagem: smd
+# - numero: 2
+#   x: -10
+#   y: -10
+#   largura: 2
+#   altura: 2
+#   formato: retangulo
+#   montagem: smd
+# corpo:
+#   largura: 25
+#   comprimento: 25
+#   formato: retangulo
+# kicad:
+#   referencia: U?
+#   valor: custom

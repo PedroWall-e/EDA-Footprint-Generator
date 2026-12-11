@@ -506,8 +506,8 @@ pin_types:
 #   total: 8                     # OBRIGATÓRIO
 #   pitch: 1.27                  # OBRIGATÓRIO. Espaçamento entre pads
 #   tamanho_pad:                 # OBRIGATÓRIO
-#     largura: 0.60              #   Dimensão X do pad
-#     altura: 1.55               #   Dimensão Y do pad
+#     largura: 1.50              #   Dimensão X, perpendicular à fileira
+#     altura: 0.60               #   Dimensão Y, ao longo do pitch
 #   distribuicao: [4, 4]         # Opcional. [pads_esquerda, pads_direita]
 #                                # Padrão: total/2 por lado
 #                                # SOT-23:  [2, 1]
