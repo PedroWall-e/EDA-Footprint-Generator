@@ -1,0 +1,76 @@
+# EDA Footprint Generator — English YAML reference
+# Sections 1–2 of MANUAL_YAML_REFERENCIA.yaml. Field names stay in Portuguese.
+#
+# 1. System overview
+#
+# A component description feeds the footprint (.kicad_mod), schematic symbol
+# (.kicad_sym), and solid-model (.step) generators. Batch export assembles
+# a symbol library and a .pretty footprint directory.
+#
+# Start with a similar preset if one exists. Otherwise choose a parametric
+# pattern, such as an axial, dual-row or four-sided layout. For an unusual
+# outline, use the custom pattern and specify the pads individually.
+# The preset engine selects a component type with tipo. The universal engine
+# selects a pattern with padrao. If both appear, padrao takes precedence.
+#
+# 2. Basic structure
+#
+# This is a field reference. A working component also needs the dimensions
+# and pin layout appropriate to its type or pattern. Choose one selector.
+
+nome: "NomeSemEspacos"          # Required unique name. Use underscores or CamelCase.
+tipo: "ci_dip"                  # Preset engine selector.
+padrao: "dual_pth"              # Universal engine alternative.
+
+# Optional identification
+fabricante: "Texas Instruments"
+mpn: "NE555P"                   # Manufacturer part number.
+datasheet_url: "https://..."
+# simbolo: "ci"                 # Optional symbol template. If omitted, the
+#                               # generator selects one using the type/pattern and pin count.
+
+kicad:
+  referencia: "U?"               # Reference designator: U for ICs, Q for transistors,
+                                 # R for resistors, D for diodes/LEDs, C for capacitors,
+                                 # Y for crystals, J for connectors, ANT for antennas,
+                                 # BT for batteries, L for inductors, F for fuses.
+  valor: "NE555"                 # Value displayed on the schematic.
+  descricao: "Timer NE555 DIP-8"
+  tags: "timer 555 dip pth"      # Space-separated library search terms.
+  modelo_3d: "NE555_DIP8.step"   # Omit to use the STEP filename produced by the CLI.
+                                 # An empty string disables the model reference.
+                                 # A slash or dollar sign marks a full path.
+                                 # For a shared library, configure a KiCad path variable
+                                 # and reference it here, e.g. ${MINHA_LIB_3DSHAPES}/Peca.step,
+                                 # or set kicad.modelo_3d_path as the prefix. The default
+                                 # ${KIPRJMOD}/ is relative to each board project.
+  footprint_lib: "DataFrontier:NE555_DIP8"  # Optional library-qualified footprint.
+
+margens:
+  courtyard: 0.50                # Courtyard margin in mm: 0.25 for SMD, 0.50 for PTH.
+  silkscreen: 0.12               # F.SilkS line width in mm.
+  fab_line: 0.10                 # F.Fab line width in mm.
+
+# Optional electrical metadata
+eletrico:
+  tolerancia: "5%"
+  potencia: "0.25W"              # Maximum power.
+  tensao_maxima: "50V"           # Maximum voltage.
+  polaridade: true               # true for polarized parts.
+
+# Optional schematic pin labels and electrical types, keyed by pin number.
+pin_names:
+  "1": "GND"
+  "2": "TRIG"
+  "3": "OUT"
+
+pin_types:
+  "1": "power_in"
+  "2": "input"
+  "3": "output"
+
+# Pin types: input (digital or analog), output (push-pull), bidirectional
+# (e.g. I2C SDA), power_in (supply or ground), power_out (regulator output),
+# passive, open_collector (open collector or drain), tri_state, unspecified.
+# With no explicit types, passive components default to passive, and ICs
+# such as ci_dip, ci_soic and castellated components default to bidirectional.

@@ -187,6 +187,8 @@ Teste Gerador de footprint/
     └── setup_ambiente.ps1     # 🔧 Setup automático do ambiente
 ```
 
+Guia em inglês (visão geral e campos básicos): [YAML_REFERENCE.en.yaml](docs/YAML_REFERENCE.en.yaml).
+
 ---
 
 ## 🏗️ Arquitetura

@@ -137,6 +137,7 @@ If your exact part already exists in a library, grabbing it there is faster. EDA
 
 ## Documentation
 
+- **English YAML guide (system overview and basic fields)** — [YAML_REFERENCE.en.yaml](docs/YAML_REFERENCE.en.yaml)
 - **YAML reference** — [`docs/MANUAL_YAML_REFERENCIA.yaml`](docs/MANUAL_YAML_REFERENCIA.yaml)
 - **JSON Schema** — [`schemas/component.schema.json`](schemas/component.schema.json) (`python cli.py schema`)
 - **Presets** — [`modulos_config/_preset_*.yaml`](modulos_config/)
