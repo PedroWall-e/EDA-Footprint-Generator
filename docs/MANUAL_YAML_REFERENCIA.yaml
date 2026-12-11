@@ -308,8 +308,8 @@ pin_types:
 #   total: 8
 #   pitch: 1.27
 #   tamanho_pad:
-#     largura: 0.60              # Largura do pad SMD (eixo X, direção do pad)
-#     altura: 1.55               # Altura do pad SMD (eixo Y, comprimento do pad)
+#     largura: 1.50              # Perpendicular à fileira (X), como em NE555_SOIC8.yaml
+#     altura: 0.60               # Ao longo do pitch (Y): folga = 1.27 - 0.60 mm
 # corpo:
 #   largura: 3.9                 # Largura do corpo plástico
 #   comprimento: 4.9             # Comprimento do corpo

@@ -1,5 +1,5 @@
 # EDA Footprint Generator — English YAML reference
-# Sections 1–2 of MANUAL_YAML_REFERENCIA.yaml. Field names stay in Portuguese.
+# Sections 1–2 and a guide to the presets in section 3 of MANUAL_YAML_REFERENCIA.yaml. Field names stay in Portuguese.
 #
 # 1. System overview
 #
@@ -74,3 +74,43 @@ pin_types:
 # passive, open_collector (open collector or drain), tri_state, unspecified.
 # With no explicit types, passive components default to passive, and ICs
 # such as ci_dip, ci_soic and castellated components default to bidirectional.
+
+# 3. Choosing a preset type
+#
+# Start with the named file in modulos_config/. Each is a complete YAML input.
+# Dimensions below are in millimeters. From the repository root, try:
+#   python cli.py --json validar modulos_config/NE555_SOIC8.yaml
+
+# resistor_pth — resistor_470R.yaml
+# Axial resistor. espacamento is the distance between the two hole centers.
+
+# diodo_pth — 1N4007_DO41.yaml
+# Axial diode. comprimento measures the body without the leads.
+
+# led_pth — LED_5mm_Vermelho.yaml
+# Through-hole LED. corpo.diametro measures the lens.
+
+# capacitor_pth — Cap_100uF_16V.yaml
+# Radial capacitor. Specify the body diameter separately from the lead spacing.
+
+# transistor_to92 — BC547_TO92.yaml
+# TO-92 transistor. pinagem gives the collector, base and emitter order.
+
+# crystal_hc49 — Crystal_16MHz_HC49.yaml
+# HC-49 crystal. Use the metal case dimensions for corpo.
+
+# conector_pth — _preset_conector_1x6.yaml
+# Single-row header. total counts pins and pitch gives their center spacing.
+
+# ci_dip — NE555_DIP8.yaml
+# DIP IC. pitch runs along a row; afastamento_colunas measures between rows.
+
+# ci_soic — NE555_SOIC8.yaml
+# SOIC IC. For side rows, largura runs across the row and altura along the pitch.
+
+# castellated — ModuloLTE_4Lados.yaml
+# Castellated module. pcb describes the board outline; lados gives individual side counts.
+
+# For NE555_SOIC8, subtract pad height (0.60) from pitch (1.27) to get
+# 0.67 mm between adjacent pads. Its 1.50 mm pad width runs perpendicular
+# to that spacing. Swapping the two dimensions would overlap adjacent pads.
