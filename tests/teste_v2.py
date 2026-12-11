@@ -185,6 +185,30 @@ def test_grupo2():
         assert has_drill, f"Deveria detectar furo muito pequeno: {r}"
     teste("Detecta furo < 0.20mm", t_furo_minimo)
 
+    def t_diagnosticos_ipc():
+        r = validar_yaml({
+            'nome': '',
+            'tipo': None,
+            'pinos': {'diametro_pad': 'largo', 'diametro_furo': 'pequeno'},
+            'corpo': {'largura': 'larga', 'altura': -0.5},
+            'margens': {'courtyard': 'estreito'},
+        })
+        for esperado in [
+            'nome: esperado valor não vazio; recebido \'\'',
+            'tipo ou padrao: esperado ao menos um valor não vazio; recebidos tipo=None, padrao=None',
+            "diametro_pad e diametro_furo: esperados valores numéricos em mm; "
+            "recebidos diametro_pad='largo', diametro_furo='pequeno'",
+            "diametro_furo: esperado valor numérico em mm; recebido 'pequeno'",
+            "margens.courtyard: esperado valor numérico em mm; recebido 'estreito'",
+            "corpo.largura: esperado valor numérico em mm; recebido 'larga'",
+            'corpo.altura = -0.5mm — deve ser > 0',
+        ]:
+            assert esperado in r.errors, f"Diagnóstico ausente: {esperado!r} em {r.errors}"
+
+        r = validar_yaml([])
+        assert r.errors == ['Dados de entrada: esperado um dicionário; recebido list']
+    teste("Diagnósticos IPC mostram o esperado e o valor recebido", t_diagnosticos_ipc)
+
 
 # =============================================================================
 # GRUPO 3: Motor Universal — Geração de Footprints

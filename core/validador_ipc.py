@@ -138,17 +138,17 @@ def _is_smd(dados):
 
 def _check_required_fields(dados, result):
     """Check 1: Campos obrigatórios — nome e (tipo ou padrao)."""
-    if 'nome' not in dados or not dados['nome']:
+    nome = dados.get('nome')
+    if not nome:
         result.errors.append(
-            'Campo obrigatório "nome" ausente ou vazio')
+            f'nome: esperado valor não vazio; recebido {nome!r}')
 
-    if 'tipo' not in dados and 'padrao' not in dados:
+    tipo = dados.get('tipo')
+    padrao = dados.get('padrao')
+    if not tipo and not padrao:
         result.errors.append(
-            'Deve existir ao menos "tipo" ou "padrao" para identificar '
-            'o tipo de componente')
-    elif not dados.get('tipo') and not dados.get('padrao'):
-        result.errors.append(
-            'Campos "tipo" e "padrao" estão ambos vazios')
+            'tipo ou padrao: esperado ao menos um valor não vazio; '
+            f'recebidos tipo={tipo!r}, padrao={padrao!r}')
 
 
 def _check_annular_ring(dados, result):
@@ -166,12 +166,11 @@ def _check_annular_ring(dados, result):
         return  # sem dados suficientes para validar
 
     try:
-        pad_diam = float(pad_diam)
-        drill_diam = float(drill_diam)
+        pad_diam, drill_diam = float(pad_diam), float(drill_diam)
     except (ValueError, TypeError):
         result.errors.append(
-            f'diametro_pad ({pad_diam}) ou diametro_furo ({drill_diam}) '
-            f'não são numéricos')
+            'diametro_pad e diametro_furo: esperados valores numéricos em mm; '
+            f'recebidos diametro_pad={pad_diam!r}, diametro_furo={drill_diam!r}')
         return
 
     ring = (pad_diam - drill_diam) / 2
@@ -250,7 +249,7 @@ def _check_courtyard(dados, result):
         courtyard = float(courtyard)
     except (ValueError, TypeError):
         result.errors.append(
-            f'margens.courtyard ({courtyard}) não é numérico')
+            f'margens.courtyard: esperado valor numérico em mm; recebido {courtyard!r}')
         return
 
     if _is_pth(dados):
@@ -322,7 +321,7 @@ def _check_drill_size(dados, result):
         drill = float(drill)
     except (ValueError, TypeError):
         result.errors.append(
-            f'diametro_furo ({drill}) não é numérico')
+            f'diametro_furo: esperado valor numérico em mm; recebido {drill!r}')
         return
 
     if drill < MIN_DRILL_MM:
@@ -433,7 +432,7 @@ def _check_body_dimensions(dados, result):
                         f'corpo.{dim_key} = {v}mm — deve ser > 0')
             except (ValueError, TypeError):
                 result.errors.append(
-                    f'corpo.{dim_key} ({val}) não é numérico')
+                    f'corpo.{dim_key}: esperado valor numérico em mm; recebido {val!r}')
 
 
 # =============================================================================
@@ -469,7 +468,8 @@ def validar_yaml(dados: dict) -> IPCValidationResult:
     result = IPCValidationResult()
 
     if not isinstance(dados, dict):
-        result.errors.append('Dados de entrada não são um dicionário válido')
+        result.errors.append(
+            f'Dados de entrada: esperado um dicionário; recebido {type(dados).__name__}')
         return result
 
     for check_fn in _ALL_CHECKS:
