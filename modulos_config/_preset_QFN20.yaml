@@ -1,0 +1,30 @@
+# QFN-20, corpo de 4 x 4 mm (Microchip G4).
+# Land pattern C04-2126-G4 Rev D, página 3. Conferir o desenho do CI antes de usar.
+# As dimensões dos pads são as da placa, não as dos terminais do encapsulamento.
+nome: "QFN20_4x4"
+padrao: "quad_smd"
+tipo_3d: "qfn"
+datasheet_url: "https://ww1.microchip.com/downloads/en/DeviceDoc/20L_QFN_4x4x1_0_G4_C04-00126d.pdf"
+corpo:
+  largura: 4.0
+  altura: 4.0
+pinos:
+  total: 20
+  por_lado: 5
+  pitch: 0.50
+  tamanho_pad:
+    largura: 0.80
+    altura: 0.30
+  thermal_pad:
+    largura: 2.80
+    altura: 2.80
+    pasta_ratio: 0.5  # Mesma cobertura do preset QFN16; ajustar conforme a montagem.
+kicad:
+  referencia: "U?"
+  valor: "QFN20_4x4"
+  descricao: "QFN-20 4x4 mm, passo 0.50 mm, pad exposto 2.80x2.80 mm"
+  tags: "qfn qfn20 smd exposed-pad"
+margens:
+  courtyard: 0.25
+  silkscreen: 0.12
+  fab_line: 0.10
