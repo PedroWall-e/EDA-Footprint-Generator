@@ -52,6 +52,8 @@ python cli.py conferir saida/Componente.kicad_mod --gabarito oficial.kicad_mod
 python cli.py schema
 ```
 
+Em `gerar` e `validar`, uma entrada malformada ou sem mapeamento na raiz retorna código 1. Em modo `--json`, leia `ok` e `erros`.
+
 ### Método 2: Python direto
 
 ```python
