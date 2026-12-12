@@ -93,6 +93,8 @@ python cli.py importar C7593 -o modulos_config/   # NE555, by LCSC code
 python cli.py --json gerar modulos_config/NE555_DIP8.yaml -o saida/
 ```
 
+For `gerar` and `validar`, malformed input or a top-level value other than a mapping exits with status 1. With `--json`, the response contains `ok: false` and an `erros` list.
+
 > [!WARNING]
 > Don't run `pip install -r requirements.txt` directly — `cadquery` and `CQ-Editor` are installed from the local sources in `libs/` (the setup script handles this). The 3D/STEP output needs CadQuery; footprint + symbol generation work without it.
 

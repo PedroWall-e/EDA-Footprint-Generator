@@ -627,6 +627,40 @@ def test_grupo11():
 def test_grupo12():
     header("GRUPO 12: Edge cases — entradas incomuns")
 
+    def t_cli_entrada_yaml_invalida():
+        import subprocess
+
+        comando = [sys.executable, '-X', 'utf8', os.path.join(PROJ, 'cli.py'), '--json']
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = os.path.join(pasta, 'entrada.yaml')
+            saida = os.path.join(pasta, 'saida')
+            for conteudo, trecho in [('pinos: [\n', 'YAML'),
+                                      ('- item\n', 'mapeamento'),
+                                      ('', 'mapeamento')]:
+                with open(caminho, 'w', encoding='utf-8') as arquivo:
+                    arquivo.write(conteudo)
+                for chamada in (['validar', caminho], ['gerar', caminho, '-o', saida],
+                                ['gerar', '--stdin', '-o', saida]):
+                    resultado = subprocess.run(comando + chamada, input=conteudo,
+                                               capture_output=True, text=True, encoding='utf-8')
+                    assert resultado.returncode == 1, resultado
+                    assert 'Traceback' not in resultado.stderr, resultado.stderr
+                    resposta = json.loads(resultado.stdout)
+                    assert not resposta['ok'] and trecho in resposta['erros'][0], resposta
+                    assert not os.path.exists(saida)
+
+            processo = subprocess.run(comando + ['gerar', '--stdin', '--dry-run', '-o', saida],
+                                       input='{"nome":"teste","tipo":"ci_dip","pinos":'
+                                             '{"total":8,"pitch":2.54,"diametro_pad":1.7,'
+                                             '"diametro_furo":0.9}}',
+                                       capture_output=True, text=True, encoding='utf-8')
+            assert processo.returncode == 0, processo
+            assert json.loads(processo.stdout)['dry_run']
+            assert not os.path.exists(saida)
+
+    teste("CLI rejeita YAML inválido sem traceback nem saída parcial",
+          t_cli_entrada_yaml_invalida)
+
     from gerador_footprint_v2 import gerar_footprint_universal
     saida_dir = os.path.join(PROJ, 'saida', '_testes_edge')
     os.makedirs(saida_dir, exist_ok=True)

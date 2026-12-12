@@ -105,6 +105,8 @@ abrir_dual.bat
 6. Exporte para a biblioteca KiCad com o botão 📦 Lib
 ```
 
+Na CLI, `gerar` e `validar` retornam código 1 se a entrada for malformada ou se a raiz não for um mapeamento. Com `--json`, a resposta contém `ok: false` e uma lista `erros`.
+
 ### Gerar a biblioteca completa
 
 O botão **📦 Lib** na toolbar gera todos os `.kicad_mod` de `modulos_config/`
