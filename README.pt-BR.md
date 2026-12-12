@@ -107,6 +107,12 @@ abrir_dual.bat
 
 ### Gerar a biblioteca completa
 
+Para validar as regras IPC e listar as saídas sem gravar arquivos:
+
+```bash
+python cli.py batch modulos_config/ --dry-run -o saida/
+```
+
 O botão **📦 Lib** na toolbar gera todos os `.kicad_mod` de `modulos_config/`
 e os copia para `biblioteca_kicad/`, organizados por tipo de componente
 (uma pasta `.pretty` por tipo).

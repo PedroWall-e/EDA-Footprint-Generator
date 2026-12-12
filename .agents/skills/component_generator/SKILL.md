@@ -44,6 +44,9 @@ python cli.py --json tipos-3d
 # Batch: gerar todos de uma pasta
 python cli.py batch modulos_config/ -o saida/
 
+# Batch: validar IPC e listar as saídas sem gravar arquivos
+python cli.py batch modulos_config/ --dry-run -o saida/
+
 # Conferir o resultado (colisao de pads + gabarito opcional)
 python cli.py conferir saida/Componente.kicad_mod
 python cli.py conferir saida/Componente.kicad_mod --gabarito oficial.kicad_mod
