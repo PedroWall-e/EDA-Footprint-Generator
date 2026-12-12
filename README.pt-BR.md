@@ -20,6 +20,7 @@ automaticamente:
 | Footprint | `.kicad_mod` | Layout de pads, silkscreen, courtyard e camadas fab |
 | Símbolo | `.kicad_sym` | Representação esquemática com pinos nomeados e tipados |
 | Modelo 3D | `.step` | Sólido paramétrico gerado via CadQuery / OpenCASCADE |
+| Exportação multi-EDA | KiCad `.pretty`, Eagle `.lbr`, CSV | Bibliotecas KiCad, Eagle com furos de montagem circulares, CSV para Altium e BOM |
 
 A interface gráfica oferece preview **2D interativo** (footprint + símbolo) e
 **3D em tempo real** (via motor CQ-Editor), tudo em uma janela unificada com
