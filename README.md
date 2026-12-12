@@ -86,6 +86,9 @@ python cli.py validar modulos_config/NE555_DIP8.yaml
 # Generate an entire folder
 python cli.py batch modulos_config/ -o saida/
 
+# Check IPC rules and preview batch outputs without writing files
+python cli.py batch modulos_config/ --dry-run -o saida/
+
 # Import a part from LCSC/EasyEDA into a native (verifiable) YAML
 python cli.py importar C7593 -o modulos_config/   # NE555, by LCSC code
 

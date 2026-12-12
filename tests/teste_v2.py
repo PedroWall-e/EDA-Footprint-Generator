@@ -17,6 +17,7 @@ import tempfile
 import shutil
 import copy
 import re
+import subprocess
 
 # Forçar UTF-8 no stdout/stderr (evita UnicodeEncodeError com emojis ✅/❌ no
 # console do Windows, que por padrão usa cp1252). Ver AGENTS.md regra 6.
@@ -2160,6 +2161,43 @@ def test_grupo21():
 # =============================================================================
 # EXECUÇÃO
 # =============================================================================
+def test_grupo22():
+    """Verifica o contrato de validação do batch --dry-run."""
+    header("GRUPO 22: CLI batch --dry-run")
+
+    def t_batch_dry_run_ipc():
+        with tempfile.TemporaryDirectory() as pasta:
+            entrada = os.path.join(pasta, 'entrada')
+            saida = os.path.join(pasta, 'saida')
+            os.mkdir(entrada)
+            preset = os.path.join(PROJ, 'modulos_config', 'NE555_DIP8.yaml')
+            shutil.copyfile(preset, os.path.join(entrada, 'valido.yaml'))
+            with open(preset, encoding='utf-8') as arquivo:
+                dados = yaml.safe_load(arquivo)
+            dados['pinos']['diametro_furo'] = dados['pinos']['diametro_pad']
+            with open(os.path.join(entrada, 'invalido.yaml'), 'w', encoding='utf-8') as arquivo:
+                yaml.safe_dump(dados, arquivo)
+
+            comando = [sys.executable, '-X', 'utf8', os.path.join(PROJ, 'cli.py'),
+                       '--json', 'batch', entrada, '--dry-run', '--apenas',
+                       'footprint', '-o', saida]
+            processo = subprocess.run(comando, capture_output=True, text=True, encoding='utf-8')
+            resposta = json.loads(processo.stdout)
+            assert processo.returncode == 1, resposta
+            assert resposta['dry_run'] and resposta['sucesso'] == resposta['falha'] == 1
+            invalido, valido = resposta['resultados']
+            assert not invalido['ok'] and any('Annular ring' in erro for erro in invalido['erros'])
+            assert valido['ok'] and valido['arquivos'] == ['.kicad_mod']
+            assert not os.path.exists(saida)
+
+            os.remove(os.path.join(entrada, 'invalido.yaml'))
+            processo = subprocess.run(comando, capture_output=True, text=True, encoding='utf-8')
+            assert processo.returncode == 0, processo.stdout
+            assert not os.path.exists(saida)
+
+    teste("batch --dry-run valida IPC sem gravar arquivos", t_batch_dry_run_ipc)
+
+
 if __name__ == '__main__':
     sys.path.append(os.path.join(PROJ, 'libs'))
     print("\n" + "="*70)
@@ -2187,6 +2225,7 @@ if __name__ == '__main__':
     test_grupo19()  # Shim edge cases
     test_grupo20()  # pinos.overrides (dict e lista)
     test_grupo21()  # Símbolo×footprint, silk, verificadores
+    test_grupo22()  # CLI batch --dry-run
 
     # ── Relatório Final ──────────────────────────────────────────────────
     print(f"\n{'='*70}")
