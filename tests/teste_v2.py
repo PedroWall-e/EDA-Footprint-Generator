@@ -1058,6 +1058,7 @@ def test_grupo17():
     header("GRUPO 17: BGA pattern")
 
     from gerador_footprint_v2 import gerar_footprint_universal
+    from sexpr_parser import find_all, get_at, parse_sexpr
     saida_dir = os.path.join(PROJ, 'saida', '_testes_bga')
     os.makedirs(saida_dir, exist_ok=True)
 
@@ -1082,6 +1083,34 @@ def test_grupo17():
         assert pad_count >= 60, f"BGA 8x8 deveria ter ~64 pads, encontrado {pad_count}"
         assert '(attr smd)' in content
     teste("BGA 8x8 (64 pads)", t_bga)
+
+    def t_bga_bolas_excluidas():
+        """Bolas ausentes não renumeram nem deslocam a grade centrada."""
+        dados = {
+            'nome': 'TESTE_BGA_ESPARSO',
+            'padrao': 'bga',
+            'pinos': {
+                'linhas': 27, 'colunas': 3, 'pitch': 0.5,
+                'diametro_pad': 0.25, 'excluir': ['A1', 'Z2', 'AA3'],
+            },
+        }
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = os.path.join(pasta, 'TESTE_BGA_ESPARSO.kicad_mod')
+            gerar_footprint_universal(dados, caminho)
+            with open(caminho, encoding='utf-8') as arquivo:
+                pads = find_all(parse_sexpr(arquivo.read()), 'pad')
+
+        posicoes = {pad[1]: get_at(pad)[:2] for pad in pads}
+        esperadas = {
+            f'{linha}{coluna}': ((coluna - 2) * 0.5, (indice - 13) * 0.5)
+            for indice, linha in enumerate((*'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'AA'))
+            for coluna in (1, 2, 3)
+        }
+        for bola in ('A1', 'Z2', 'AA3'):
+            del esperadas[bola]
+        assert len(pads) == len(esperadas)
+        assert posicoes == esperadas
+    teste("BGA esparso preserva nomes e posições (A até AA)", t_bga_bolas_excluidas)
 
 
 # =============================================================================
