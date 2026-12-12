@@ -283,6 +283,8 @@ def test_grupo3():
     teste("dual_smd 2-pad (chip 0805)", t_dual_smd_2pad)
 
     def t_quad_smd():
+        from conferir_footprint import ler_pads
+
         dados = {
             'nome': 'TESTE_QFP32',
             'padrao': 'quad_smd',
@@ -299,8 +301,14 @@ def test_grupo3():
         gerar_footprint_universal(dados, path)
         assert os.path.exists(path)
         content = open(path, 'r', encoding='utf-8').read()
-        assert '(pad ' in content, "Nenhum pad encontrado"
         assert '(attr smd)' in content, "Falta attr smd"
+        assert content.count('(pad ') == 32, "QFP-32 deve ter exatamente 32 pads"
+        posicoes = (-2.8, -2.0, -1.2, -0.4, 0.4, 1.2, 2.0, 2.8)
+        esperado = [(-4.5, y, 1.2, 0.5) for y in posicoes]
+        esperado += [(x, 4.5, 0.5, 1.2) for x in posicoes]
+        esperado += [(4.5, y, 1.2, 0.5) for y in reversed(posicoes)]
+        esperado += [(x, -4.5, 0.5, 1.2) for x in reversed(posicoes)]
+        assert ler_pads(path) == dict(zip(map(str, range(1, 33)), esperado))
     teste("quad_smd (QFP-32)", t_quad_smd)
 
     def t_custom():
