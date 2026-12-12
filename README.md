@@ -133,6 +133,8 @@ If your exact part already exists in a library, grabbing it there is faster. EDA
 | **REST API** | [`api_server.py`](api_server.py) → `http://localhost:8042/docs` | Integrating from other apps |
 | **KiCad plugin** | [`kicad_plugin/`](kicad_plugin/) | Generating from inside pcbnew |
 
+For `POST /api/gerar` and `POST /api/batch`, set `apenas` to `footprint`, `symbol`, or `3d` to select one artifact type. Omit it or send `null` to generate all types. Other values return HTTP 422.
+
 ---
 
 ## Documentation

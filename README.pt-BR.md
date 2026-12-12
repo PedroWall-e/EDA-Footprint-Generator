@@ -113,6 +113,10 @@ e os copia para `biblioteca_kicad/`, organizados por tipo de componente
 
 ---
 
+### API REST
+
+Em `POST /api/gerar` e `POST /api/batch`, use `apenas` com `footprint`, `symbol` ou `3d` para selecionar um tipo de artefato. Omita o campo ou envie `null` para gerar todos os tipos. Outros valores retornam HTTP 422.
+
 ## 📁 Estrutura do Projeto
 
 ```

@@ -92,6 +92,8 @@ curl -X POST http://localhost:8042/api/validar \
   -d '{"dados": {"nome": "R100", ...}}'
 ```
 
+Em `/api/gerar` e `/api/batch`, `apenas` aceita `footprint`, `symbol` ou `3d`. Omita o campo ou use `null` para gerar todos os tipos. Outros valores retornam HTTP 422.
+
 ## Estrutura do YAML
 
 O componente é descrito como um dict/YAML com esta estrutura. Leia `schemas/component.schema.json` para o schema completo.
