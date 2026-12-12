@@ -60,6 +60,8 @@ Footprint mistakes become **manufacturing mistakes**. So every generation is che
 | 🖥️ **4 ways to drive it** | Desktop GUI (PyQt5), CLI, REST API (FastAPI), native KiCad plugin |
 | ✅ **Validation built-in** | IPC-7351B + JSON Schema + DRC |
 
+For custom footprints, the BOM CSV counts both explicit `pads` and `grupos_pads` when `pinos.total` is absent or zero.
+
 ### Supported packages (out of the box)
 
 Chip (0402/0603/0805/1206), SOT-23/223, SSOP, SOIC, DIP, QFN, QFP, BGA, TO-92/220/247, DPAK, DO-214/SOD-123, axial/radial PTH (resistor, diode, LED, capacitor, crystal), pin headers, castellated RF modules, coin-cell batteries and patch antennas. Start from any of the 30+ presets in [`modulos_config/_preset_*.yaml`](modulos_config/).

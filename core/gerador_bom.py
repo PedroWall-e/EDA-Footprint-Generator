@@ -58,11 +58,15 @@ def _extrair_componente(yaml_path: str) -> dict | None:
         excluir = pinos.get('excluir', [])
         total_pinos = linhas * colunas - len(excluir)
 
-    # Para padrão custom, contar pads
+    # Contar pads explícitos e corridas de pads quando não há total declarado.
     if total_pinos == 0:
-        pads_list = dados.get('pads', [])
-        if pads_list:
-            total_pinos = len(pads_list)
+        total_pinos = len(dados.get('pads') or [])
+        grupos = dados.get('grupos_pads')
+        if (padrao or tipo) == 'custom' and isinstance(grupos, list):
+            for grupo in grupos:
+                n = grupo.get('n') if isinstance(grupo, dict) else None
+                if type(n) is int and n > 0:
+                    total_pinos += n
 
     # Para axial_pth sem total definido
     if total_pinos == 0 and padrao == 'axial_pth':
