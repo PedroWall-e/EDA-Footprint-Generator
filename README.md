@@ -55,7 +55,7 @@ Footprint mistakes become **manufacturing mistakes**. So every generation is che
 | 🦶 **Footprints** | `.kicad_mod` — pads, silkscreen, courtyard, fab layers (KiCad 6/7/8) |
 | 🔣 **Symbols** | `.kicad_sym` — schematic symbol with named, typed pins |
 | 🧊 **3D models** | `.step` — parametric solid via CadQuery / OpenCASCADE (imports into Fusion 360) |
-| 🔄 **Multi-EDA export** | KiCad `.pretty` libraries, Eagle `.lbr`, Altium CSV, BOM CSV |
+| 🔄 **Multi-EDA export** | KiCad `.pretty` libraries, Eagle `.lbr` with round mounting holes, Altium CSV, BOM CSV |
 | 📐 **7 pad patterns** | `axial_pth`, `radial_pth`, `dual_pth`, `dual_smd`, `quad_smd`, `custom`, `bga` |
 | 🖥️ **4 ways to drive it** | Desktop GUI (PyQt5), CLI, REST API (FastAPI), native KiCad plugin |
 | ✅ **Validation built-in** | IPC-7351B + JSON Schema + DRC |

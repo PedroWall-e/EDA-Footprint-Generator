@@ -5,6 +5,7 @@ Converte um arquivo .kicad_mod (S-Expression KiCad) para o formato
 Eagle .lbr (XML), mapeando:
   - Pads SMD  → <smd> elements
   - Pads PTH  → <pad> elements
+  - Furos NPTH circulares e centrados → <hole> elements
   - Silkscreen (F.SilkS) → <wire> on layer 21 (tPlace)
   - Courtyard (F.CrtYd) → <wire> on layer 39 (tKeepout)
   - Fab (F.Fab) → <wire> on layer 51 (tDocu)
@@ -167,6 +168,26 @@ def _convert_pad_pth(pad_sexpr, package_elem):
         attrs['rot'] = f'R{angle:.0f}'
 
     ET.SubElement(package_elem, 'pad', attrs)
+
+
+def _convert_hole_npth(pad_sexpr, package_elem):
+    """Exporta um furo mecânico circular e centrado, sem criar um pad de cobre."""
+    drill = _find_one(pad_sexpr, 'drill')
+    if not drill or len(drill) != 2:  # Eagle <hole> não representa rasgos ou offsets.
+        return
+    try:
+        diametro = float(drill[1])
+    except (ValueError, TypeError):
+        return
+    if not 0 < diametro < float('inf'):
+        return
+
+    x, y, _ = _get_at(pad_sexpr)
+    ET.SubElement(package_elem, 'hole', {
+        'x': f'{x:.4f}',
+        'y': f'{-y:.4f}',
+        'drill': f'{diametro:.4f}',
+    })
 
 
 def _convert_line(line_sexpr, package_elem):
@@ -358,7 +379,7 @@ def kicad_to_eagle(kicad_mod_path: str, output_path: str) -> str:
     for pad in _find_all(sexpr, 'pad'):
         pad_type = None
         for item in pad:
-            if isinstance(item, str) and item in ('smd', 'thru_hole'):
+            if isinstance(item, str) and item in ('smd', 'thru_hole', 'np_thru_hole'):
                 pad_type = item
                 break
 
@@ -366,6 +387,8 @@ def kicad_to_eagle(kicad_mod_path: str, output_path: str) -> str:
             _convert_pad_smd(pad, package)
         elif pad_type == 'thru_hole':
             _convert_pad_pth(pad, package)
+        elif pad_type == 'np_thru_hole':
+            _convert_hole_npth(pad, package)
 
     # Convert lines (fp_line)
     for line in _find_all(sexpr, 'fp_line'):

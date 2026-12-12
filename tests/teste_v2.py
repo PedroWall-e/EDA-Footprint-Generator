@@ -944,6 +944,33 @@ def test_grupo15():
         assert '<eagle' in content, f"Arquivo .lbr não contém tag <eagle>: {content[:200]}"
     teste("Export Eagle .lbr (XML com <eagle>)", t_eagle_export)
 
+    def t_eagle_furo_mecanico():
+        from pathlib import Path
+        import xml.etree.ElementTree as ET
+
+        with tempfile.TemporaryDirectory(dir=saida_dir) as tmp:
+            entrada = Path(tmp) / 'furos.kicad_mod'
+            entrada.write_text(
+                '(footprint "Furos" '
+                '(pad "" np_thru_hole circle (at -1.25 2.5) (size 3 3) '
+                '(drill 2.75) (layers "*.Cu" "*.Mask")) '
+                '(pad "1" thru_hole circle (at 4 5) (size 2 2) '
+                '(drill 1) (layers "*.Cu" "*.Mask")) '
+                '(pad "" np_thru_hole oval (at 0 0) (size 1 2) '
+                '(drill oval 1 2) (layers "*.Cu" "*.Mask")))',
+                encoding='utf-8',
+            )
+            destino = Path(tmp) / 'furos.lbr'
+            kicad_to_eagle(entrada, destino)
+            pacote = ET.parse(destino).find('.//package')
+
+        furos = pacote.findall('hole')
+        assert [furo.attrib for furo in furos] == [
+            {'x': '-1.2500', 'y': '-2.5000', 'drill': '2.7500'},
+        ]
+        assert [pad.get('name') for pad in pacote.findall('pad')] == ['1']
+    teste("Export Eagle preserva furo mecânico circular", t_eagle_furo_mecanico)
+
     # 15.3: Convert .kicad_mod to Altium CSV → verify CSV has headers
     def t_altium_export():
         assert kicad_mod_source, "Nenhum .kicad_mod encontrado em saida/ (rode grupo 3 ou 4 primeiro)"
