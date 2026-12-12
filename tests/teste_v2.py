@@ -790,6 +790,29 @@ def test_grupo13():
             f"BOM tem {bom_count} itens, mas há {yaml_count} YAMLs (excluindo presets/templates)"
     teste("Contagem BOM = YAMLs não-preset", t_bom_contagem)
 
+    def t_bom_grupos_pads():
+        import csv
+        with tempfile.TemporaryDirectory() as pasta:
+            grupo = {'numero_inicial': 1, 'n': 2, 'inicio': {'x': 0, 'y': 0},
+                     'passo': {'x': 1, 'y': 0}, 'tamanho': {'largura': 0.4, 'altura': 0.4}}
+            pad = {'numero': 3, 'x': 2, 'y': 0, 'largura': 0.4, 'altura': 0.4}
+            for nome, dados in (
+                ('Misto', {'pads': [pad]}),
+                ('TotalExplicito', {'pinos': {'total': 8}}),
+            ):
+                componente = {'nome': nome, 'padrao': 'custom', 'grupos_pads': [grupo], **dados}
+                with open(os.path.join(pasta, f'{nome}.yaml'), 'w', encoding='utf-8') as arquivo:
+                    yaml.safe_dump(componente, arquivo)
+            origem = os.path.join(PROJ, 'modulos_config', 'NINA_B406.yaml')
+            shutil.copyfile(origem, os.path.join(pasta, 'NINA_B406.yaml'))
+            caminho = os.path.join(pasta, 'bom.csv')
+            gerar_bom(pasta, caminho)
+            with open(caminho, newline='', encoding='utf-8-sig') as arquivo:
+                pinos = {linha['Footprint']: linha['Pinos']
+                         for linha in csv.DictReader(arquivo, delimiter=';')}
+            assert pinos == {'Misto': '3', 'NINA_B406': '71', 'TotalExplicito': '8'}, pinos
+    teste("BOM contabiliza grupos de pads em footprints custom", t_bom_grupos_pads)
+
 
 # =============================================================================
 # GRUPO 14: Verificador DRC

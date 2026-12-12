@@ -17,6 +17,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - **Modelo 3D órfão quando `kicad.modelo_3d` era omitido.** O `cli.py` sempre gera `<nome>.step`, mas o motor universal (`gerador_footprint_v2.py`) só escrevia a referência `(model ...)` se o campo existisse no YAML — e o campo é opcional. Resultado: o `.step` ficava no disco sem ninguém apontar para ele e o KiCad não mostrava 3D nenhum. **Falha silenciosa**: sem erro, sem aviso. Afetava os **7 padrões** (`axial_pth`, `radial_pth`, `dual_pth`, `dual_smd`, `quad_smd`, `custom`, `bga`). Agora, omitir o campo faz referenciar `<nome>.step` automaticamente; `modelo_3d: ""` segue sendo a forma explícita de não referenciar 3D.
 - **`kicad.modelo_3d_path` era ignorado no motor universal.** O v2 chamava `add_3d_model(footprint, modelo_3d)` sem repassar `dados`, então o prefixo configurado no YAML nunca era lido.
 
+- O CSV da lista de materiais conta os pads de `grupos_pads` nos footprints customizados sem total explícito de pinos.
+
 ### Adicionado
 - **6 presets comuns importados do LCSC** via `cli.py importar` — todos com schema válido, símbolo casando 100% com o footprint e 0 colisões: `AMS1117-3.3` (C6186, SOT-223 LDO), `LM358DR2G` (C7950, SOIC-8), `AO3400A` (C20917, SOT-23 MOSFET-N), `CH340G` (C14267, SOP-16 USB-UART), `ATmega328P-AU` (C14877, TQFP-32) e `SS34` (C8678, SMA). O importador deixou de duplicar o código LCSC no nome quando o título do fabricante já o contém (era `SS34_C8678_C8678`).
 - **Preset `STM32F103C8T6` (LQFP-48)** — importado do LCSC (C8734) com o novo `cli.py importar`, como primeiro preset gerado pela via de importação. 48 pinos com nomes reais (VBAT, PC13-TAMPER-RTC, NRST…), símbolo casando 48/48 com o footprint, 0 colisões.

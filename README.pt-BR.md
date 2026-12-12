@@ -25,6 +25,8 @@ A interface gráfica oferece preview **2D interativo** (footprint + símbolo) e
 **3D em tempo real** (via motor CQ-Editor), tudo em uma janela unificada com
 tema escuro Catppuccin Mocha.
 
+Para footprints customizados, o CSV da lista de materiais conta tanto `pads` explícitos quanto `grupos_pads` quando `pinos.total` está ausente ou é zero.
+
 ---
 
 ## 🧩 Tipos de Componente Suportados
