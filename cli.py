@@ -361,7 +361,7 @@ def cmd_tipos_3d(args):
 # =============================================================================
 
 def cmd_batch(args):
-    """Gera todos os componentes de uma pasta de YAMLs."""
+    """Gera os componentes ou, em dry-run, valida IPC e lista as saídas."""
     import yaml
     pasta = args.pasta
     saida = args.output or os.path.join(PROJ_DIR, 'saida')
@@ -383,6 +383,12 @@ def cmd_batch(args):
         path = os.path.join(pasta, yf)
         try:
             dados = _load_yaml(path)
+            if dry:
+                from validador_ipc import validar_yaml
+                ipc = validar_yaml(dados)
+                if not ipc.ok:
+                    raise ValueError("IPC: " + "; ".join(ipc.errors))
+
             nome = dados.get('nome', yf)
 
             arquivos = []
