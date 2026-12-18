@@ -24,6 +24,7 @@ import os
 import sys
 import tempfile
 import base64
+from typing import Literal
 
 # Paths do projeto
 PROJ_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -66,23 +67,25 @@ app.add_middleware(
 # Models
 # =============================================================================
 
+Artefato = Literal['footprint', 'symbol', '3d']
+
 class GerarRequest(BaseModel):
     dados: dict
-    apenas: str | None = None  # 'footprint', 'symbol', '3d'
+    apenas: Artefato | None = None
 
 class ValidarRequest(BaseModel):
     dados: dict
 
 class BatchRequest(BaseModel):
     componentes: list[dict]
-    apenas: str | None = None
+    apenas: Artefato | None = None
 
 
 # =============================================================================
 # Helpers
 # =============================================================================
 
-def _gerar_componente(dados: dict, saida_dir: str, apenas: str | None = None):
+def _gerar_componente(dados: dict, saida_dir: str, apenas: Artefato | None = None):
     """Gera arquivos para um componente e retorna resultado."""
     nome = dados.get('nome', 'componente')
     arquivos = {}
@@ -144,6 +147,7 @@ async def api_gerar(req: GerarRequest):
     """Gera .kicad_mod + .kicad_sym + .step a partir de um dict YAML.
 
     Os arquivos são retornados como base64 no campo `arquivos`.
+    `apenas` aceita footprint, symbol ou 3d. Omitir o campo ou usar null gera todos.
     """
     # Validar primeiro
     try:
@@ -261,7 +265,7 @@ async def api_schema():
 
 @app.post("/api/batch", summary="Gerar múltiplos componentes")
 async def api_batch(req: BatchRequest):
-    """Gera múltiplos componentes de uma vez."""
+    """Gera múltiplos componentes de uma vez, com o mesmo seletor de /api/gerar."""
     resultados = []
     ok_count = 0
     err_count = 0
