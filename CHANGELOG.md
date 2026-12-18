@@ -5,6 +5,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não lançado]
 
+### Adicionado
+- Preset QFN-20 de 4×4 mm com passo de 0,50 mm e pad exposto de 2,80 mm (Microchip G4).
+
 ### Corrigido
 - Corrigido o falso erro de anel anular ou folga entre pads exatamente no mínimo por arredondamento de ponto flutuante.
 - **Pinos de símbolo caíam fora da grade do esquemático — 15 dos 41.** A largura (e, no castellated, a altura) do corpo saía de um cálculo livre a partir do comprimento dos nomes dos pinos, e o pino, em ±corpo/2 ∓ `PIN_LEN`, herdava o resto: o `NE555_DIP8` saía com os pinos em `x = -8.5725` (−6,75 × 1,27). No editor de esquemático **o fio não engata num pino fora da grade** — o usuário desenha uma ligação que parece feita e não está, e isso só aparece no netlist. Agora as dimensões do corpo são arredondadas para a grade (`_largura_na_grade`), e **os 41 símbolos têm todos os pinos na grade de 50 mil**. Nota: a convenção KLC pede 100 mil, o que exigiria reposicionar as fileiras de pinos — mudança visual maior, não feita aqui.
