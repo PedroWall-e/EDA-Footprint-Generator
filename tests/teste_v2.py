@@ -173,6 +173,19 @@ def test_grupo2():
         assert has_ring_error, f"Deveria detectar annular ring ruim: {r}"
     teste("Detecta annular ring insuficiente", t_annular_ring_ruim)
 
+    def t_limites_ipc():
+        from footprint_helpers import validate_annular_ring
+        for pad, esperado in [(1.2, True), (1.19, False)]:
+            dados = {'nome': 'PTH', 'tipo': 'conector_pth',
+                     'pinos': {'diametro_pad': pad, 'diametro_furo': 0.9}}
+            assert validar_yaml(dados).ok == esperado
+            assert validate_annular_ring(pad, 0.9) == esperado
+        for pitch, esperado in [(0.6, True), (0.59, False)]:
+            dados = {'nome': 'SMD', 'tipo': 'smd',
+                     'pinos': {'pitch': pitch, 'tamanho_pad': {'altura': 0.5}}}
+            assert validar_yaml(dados).ok == esperado
+    teste("Aceita anel e folga no limite, rejeita valores inferiores", t_limites_ipc)
+
     def t_furo_minimo():
         dados = {
             'nome': 'Teste_Drill',
@@ -185,6 +198,30 @@ def test_grupo2():
                        for e in r.errors + r.warnings)
         assert has_drill, f"Deveria detectar furo muito pequeno: {r}"
     teste("Detecta furo < 0.20mm", t_furo_minimo)
+
+    def t_diagnosticos_ipc():
+        r = validar_yaml({
+            'nome': '',
+            'tipo': None,
+            'pinos': {'diametro_pad': 'largo', 'diametro_furo': 'pequeno'},
+            'corpo': {'largura': 'larga', 'altura': -0.5},
+            'margens': {'courtyard': 'estreito'},
+        })
+        for esperado in [
+            'nome: esperado valor não vazio; recebido \'\'',
+            'tipo ou padrao: esperado ao menos um valor não vazio; recebidos tipo=None, padrao=None',
+            "diametro_pad e diametro_furo: esperados valores numéricos em mm; "
+            "recebidos diametro_pad='largo', diametro_furo='pequeno'",
+            "diametro_furo: esperado valor numérico em mm; recebido 'pequeno'",
+            "margens.courtyard: esperado valor numérico em mm; recebido 'estreito'",
+            "corpo.largura: esperado valor numérico em mm; recebido 'larga'",
+            'corpo.altura = -0.5mm — deve ser > 0',
+        ]:
+            assert esperado in r.errors, f"Diagnóstico ausente: {esperado!r} em {r.errors}"
+
+        r = validar_yaml([])
+        assert r.errors == ['Dados de entrada: esperado um dicionário; recebido list']
+    teste("Diagnósticos IPC mostram o esperado e o valor recebido", t_diagnosticos_ipc)
 
 
 # =============================================================================
@@ -284,6 +321,8 @@ def test_grupo3():
     teste("dual_smd 2-pad (chip 0805)", t_dual_smd_2pad)
 
     def t_quad_smd():
+        from conferir_footprint import ler_pads
+
         dados = {
             'nome': 'TESTE_QFP32',
             'padrao': 'quad_smd',
@@ -300,8 +339,14 @@ def test_grupo3():
         gerar_footprint_universal(dados, path)
         assert os.path.exists(path)
         content = open(path, 'r', encoding='utf-8').read()
-        assert '(pad ' in content, "Nenhum pad encontrado"
         assert '(attr smd)' in content, "Falta attr smd"
+        assert content.count('(pad ') == 32, "QFP-32 deve ter exatamente 32 pads"
+        posicoes = (-2.8, -2.0, -1.2, -0.4, 0.4, 1.2, 2.0, 2.8)
+        esperado = [(-4.5, y, 1.2, 0.5) for y in posicoes]
+        esperado += [(x, 4.5, 0.5, 1.2) for x in posicoes]
+        esperado += [(4.5, y, 1.2, 0.5) for y in reversed(posicoes)]
+        esperado += [(x, -4.5, 0.5, 1.2) for x in reversed(posicoes)]
+        assert ler_pads(path) == dict(zip(map(str, range(1, 33)), esperado))
     teste("quad_smd (QFP-32)", t_quad_smd)
 
     def t_custom():
@@ -1059,6 +1104,7 @@ def test_grupo17():
     header("GRUPO 17: BGA pattern")
 
     from gerador_footprint_v2 import gerar_footprint_universal
+    from sexpr_parser import find_all, get_at, parse_sexpr
     saida_dir = os.path.join(PROJ, 'saida', '_testes_bga')
     os.makedirs(saida_dir, exist_ok=True)
 
@@ -1083,6 +1129,34 @@ def test_grupo17():
         assert pad_count >= 60, f"BGA 8x8 deveria ter ~64 pads, encontrado {pad_count}"
         assert '(attr smd)' in content
     teste("BGA 8x8 (64 pads)", t_bga)
+
+    def t_bga_bolas_excluidas():
+        """Bolas ausentes não renumeram nem deslocam a grade centrada."""
+        dados = {
+            'nome': 'TESTE_BGA_ESPARSO',
+            'padrao': 'bga',
+            'pinos': {
+                'linhas': 27, 'colunas': 3, 'pitch': 0.5,
+                'diametro_pad': 0.25, 'excluir': ['A1', 'Z2', 'AA3'],
+            },
+        }
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = os.path.join(pasta, 'TESTE_BGA_ESPARSO.kicad_mod')
+            gerar_footprint_universal(dados, caminho)
+            with open(caminho, encoding='utf-8') as arquivo:
+                pads = find_all(parse_sexpr(arquivo.read()), 'pad')
+
+        posicoes = {pad[1]: get_at(pad)[:2] for pad in pads}
+        esperadas = {
+            f'{linha}{coluna}': ((coluna - 2) * 0.5, (indice - 13) * 0.5)
+            for indice, linha in enumerate((*'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'AA'))
+            for coluna in (1, 2, 3)
+        }
+        for bola in ('A1', 'Z2', 'AA3'):
+            del esperadas[bola]
+        assert len(pads) == len(esperadas)
+        assert posicoes == esperadas
+    teste("BGA esparso preserva nomes e posições (A até AA)", t_bga_bolas_excluidas)
 
 
 # =============================================================================
