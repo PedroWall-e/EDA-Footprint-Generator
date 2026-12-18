@@ -261,6 +261,7 @@ Para duplicar um preset como ponto de partida, copie um arquivo de `modulos_conf
 | SOD123 | dual_smd | SOD-123 |
 | DIP14/16/28 | ci_dip | DIP genérico |
 | QFN16_4x4 | quad_smd | QFN-16 |
+| QFN20 | quad_smd | QFN-20 4×4 mm, passo 0,50 mm (Microchip G4) |
 | TQFP44 | quad_smd | TQFP-44 |
 | BGA256_17x17 | bga | BGA-256 |
 | TO220_3pin | radial_pth | TO-220 |
