@@ -172,6 +172,19 @@ def test_grupo2():
         assert has_ring_error, f"Deveria detectar annular ring ruim: {r}"
     teste("Detecta annular ring insuficiente", t_annular_ring_ruim)
 
+    def t_limites_ipc():
+        from footprint_helpers import validate_annular_ring
+        for pad, esperado in [(1.2, True), (1.19, False)]:
+            dados = {'nome': 'PTH', 'tipo': 'conector_pth',
+                     'pinos': {'diametro_pad': pad, 'diametro_furo': 0.9}}
+            assert validar_yaml(dados).ok == esperado
+            assert validate_annular_ring(pad, 0.9) == esperado
+        for pitch, esperado in [(0.6, True), (0.59, False)]:
+            dados = {'nome': 'SMD', 'tipo': 'smd',
+                     'pinos': {'pitch': pitch, 'tamanho_pad': {'altura': 0.5}}}
+            assert validar_yaml(dados).ok == esperado
+    teste("Aceita anel e folga no limite, rejeita valores inferiores", t_limites_ipc)
+
     def t_furo_minimo():
         dados = {
             'nome': 'Teste_Drill',

@@ -27,6 +27,8 @@ tema escuro Catppuccin Mocha.
 
 ---
 
+A validação IPC aceita anel anular e folga entre pads exatamente no mínimo especificado.
+
 ## 🧩 Tipos de Componente Suportados
 
 | Tipo | Encapsulamento | Exemplo |
