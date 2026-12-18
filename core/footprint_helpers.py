@@ -530,12 +530,13 @@ def validate_annular_ring(pad_diam, drill_diam, min_ring=0.15):
     Emite warning no log se violado.
     """
     ring = (pad_diam - drill_diam) / 2
-    if ring < min_ring:
+    atende_minimo = ring >= min_ring or math.isclose(ring, min_ring, rel_tol=1e-12)
+    if not atende_minimo:
         log.warning(
             f'Annular ring {ring:.2f}mm < minimum {min_ring}mm '
             f'(pad={pad_diam}mm, drill={drill_diam}mm)'
         )
-    return ring >= min_ring
+    return atende_minimo
 
 
 def validate_pad_clearance(pads_positions, min_clearance=0.2):
