@@ -25,6 +25,8 @@ A interface gráfica oferece preview **2D interativo** (footprint + símbolo) e
 **3D em tempo real** (via motor CQ-Editor), tudo em uma janela unificada com
 tema escuro Catppuccin Mocha.
 
+A validação IPC informa a dimensão medida e o limite ou a entrada esperada e o valor recebido.
+
 ---
 
 A validação IPC aceita anel anular e folga entre pads exatamente no mínimo especificado.

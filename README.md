@@ -46,6 +46,8 @@ Footprint mistakes become **manufacturing mistakes**. So every generation is che
 - **DRC** — configurable design-rule checks. `verificar_drc()` runs 8 rules from the YAML spec (estimate); `verificar_drc_arquivo()` measures the **generated** `.kicad_mod` — silkscreen-over-pad and pad overlap on real geometry — plus 3D-model existence. ([`core/verificador_drc.py`](core/verificador_drc.py))
 - **CI** — 167 automated tests run on **Windows + Linux** across **Python 3.10 / 3.11 / 3.12** on every push.
 
+The IPC validator reports the measured dimension and limit, or the expected input and the value it received.
+
 ---
 
 ## Features
