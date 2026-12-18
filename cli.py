@@ -39,6 +39,35 @@ def _load_yaml(path):
     with open(path, 'r', encoding='utf-8') as f:
         return yaml.safe_load(f)
 
+
+def _ler_componente(args):
+    """Lê um componente ou reporta um erro de entrada no formato da CLI."""
+    import yaml
+
+    try:
+        if getattr(args, 'stdin', False):
+            raw = sys.stdin.read()
+            try:
+                dados = json.loads(raw)
+            except json.JSONDecodeError:
+                dados = yaml.safe_load(raw)
+        elif args.yaml:
+            dados = _load_yaml(args.yaml)
+        else:
+            raise ValueError("forneça um arquivo YAML ou use --stdin")
+        if not isinstance(dados, dict):
+            raise ValueError("o componente deve ser um mapeamento YAML com campos e valores")
+        return dados
+    except (OSError, ValueError, yaml.YAMLError) as e:
+        mensagem = f"Entrada YAML/JSON inválida: {e}"
+        if args.json:
+            print(json.dumps({"ok": False, "erros": [mensagem], "avisos": [], "info": []},
+                             ensure_ascii=False, indent=2))
+        else:
+            print(f"ERRO: {mensagem}", file=sys.stderr)
+        return None
+
+
 def _stdout_limpo(args):
     """Em --json o stdout carrega só o JSON — prints do core vão para stderr."""
     if getattr(args, 'json', False):
@@ -99,21 +128,10 @@ def _gerar_footprint_dispatch(dados, kicad_path):
 # =============================================================================
 
 def cmd_gerar(args):
-    """Gera .kicad_mod + .kicad_sym + .step a partir de um YAML ou stdin."""
-    import yaml
-
-    # Carregar dados
-    if args.stdin:
-        raw = sys.stdin.read()
-        try:
-            dados = json.loads(raw)
-        except json.JSONDecodeError:
-            dados = yaml.safe_load(raw)
-    else:
-        if not args.yaml:
-            print("ERRO: forneça um arquivo YAML ou use --stdin", file=sys.stderr)
-            return 1
-        dados = _load_yaml(args.yaml)
+    """Gera os artefatos de um componente lido de um YAML ou de stdin."""
+    dados = _ler_componente(args)
+    if dados is None:
+        return 1
 
     nome = dados.get('nome', 'componente')
     saida = args.output or os.path.join(PROJ_DIR, 'saida')
@@ -247,8 +265,10 @@ def cmd_gerar(args):
 # =============================================================================
 
 def cmd_validar(args):
-    """Valida um YAML contra IPC-7351B e JSON Schema."""
-    dados = _load_yaml(args.yaml)
+    """Valida um componente YAML contra IPC-7351B e JSON Schema."""
+    dados = _ler_componente(args)
+    if dados is None:
+        return 1
 
     result = {"ok": True, "erros": [], "avisos": [], "info": []}
 

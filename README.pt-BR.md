@@ -109,6 +109,8 @@ abrir_dual.bat
 6. Exporte para a biblioteca KiCad com o botão 📦 Lib
 ```
 
+Na CLI, `gerar` e `validar` retornam código 1 se a entrada for malformada ou se a raiz não for um mapeamento. Com `--json`, a resposta contém `ok: false` e uma lista `erros`.
+
 ### Gerar a biblioteca completa
 
 Para validar as regras IPC e listar as saídas sem gravar arquivos:
