@@ -41,10 +41,12 @@ python cli.py gerar resistor_470R.yaml -o saida/
 
 Footprint mistakes become **manufacturing mistakes**. So every generation is checked before a file is written:
 
-- **IPC-7351B validation** — pad-to-pad clearance, courtyard excess, annular ring, silkscreen-to-pad. Errors **abort** generation; warnings are surfaced. ([`core/validador_ipc.py`](core/validador_ipc.py))
+- **IPC-7351B validation** — pad-to-pad clearance, courtyard excess, annular ring, silkscreen-to-pad. Pad dimensions exactly at the minimum annular ring or clearance pass validation. Errors **abort** generation; warnings are surfaced. ([`core/validador_ipc.py`](core/validador_ipc.py))
 - **JSON Schema** — the component structure is validated against a formal schema. ([`schemas/component.schema.json`](schemas/component.schema.json))
 - **DRC** — configurable design-rule checks. `verificar_drc()` runs 8 rules from the YAML spec (estimate); `verificar_drc_arquivo()` measures the **generated** `.kicad_mod` — silkscreen-over-pad and pad overlap on real geometry — plus 3D-model existence. ([`core/verificador_drc.py`](core/verificador_drc.py))
 - **CI** — 167 automated tests run on **Windows + Linux** across **Python 3.10 / 3.11 / 3.12** on every push.
+
+The IPC validator reports the measured dimension and limit, or the expected input and the value it received.
 
 ---
 
@@ -139,6 +141,7 @@ If your exact part already exists in a library, grabbing it there is faster. EDA
 
 ## Documentation
 
+- **English YAML guide (system overview and basic fields)** — [YAML_REFERENCE.en.yaml](docs/YAML_REFERENCE.en.yaml)
 - **YAML reference** — [`docs/MANUAL_YAML_REFERENCIA.yaml`](docs/MANUAL_YAML_REFERENCIA.yaml)
 - **JSON Schema** — [`schemas/component.schema.json`](schemas/component.schema.json) (`python cli.py schema`)
 - **Presets** — [`modulos_config/_preset_*.yaml`](modulos_config/)

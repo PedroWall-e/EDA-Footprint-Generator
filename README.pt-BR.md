@@ -27,7 +27,11 @@ tema escuro Catppuccin Mocha.
 
 Para footprints customizados, o CSV da lista de materiais conta tanto `pads` explícitos quanto `grupos_pads` quando `pinos.total` está ausente ou é zero.
 
+A validação IPC informa a dimensão medida e o limite ou a entrada esperada e o valor recebido.
+
 ---
+
+A validação IPC aceita anel anular e folga entre pads exatamente no mínimo especificado.
 
 ## 🧩 Tipos de Componente Suportados
 
@@ -188,6 +192,8 @@ Teste Gerador de footprint/
 └── scripts/
     └── setup_ambiente.ps1     # 🔧 Setup automático do ambiente
 ```
+
+Guia em inglês (visão geral e campos básicos): [YAML_REFERENCE.en.yaml](docs/YAML_REFERENCE.en.yaml).
 
 ---
 
